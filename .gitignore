@@ -1,0 +1,35 @@
+# Dependencies and generated builds
+node_modules/
+release/
+dist/
+/MathBoard-Studio-*.exe
+/MathBoard-Studio-Website.zip
+
+# Playwright output and local profiles
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
+*.log
+
+# Saved whiteboards
+*.mathboard
+
+# Local settings and signing credentials
+.env
+.env.*
+!.env.example
+.npmrc
+*.pfx
+*.p12
+*.pem
+*.key
+*.jks
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini

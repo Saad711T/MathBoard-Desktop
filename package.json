@@ -1,0 +1,52 @@
+{
+  "name": "mathboard-studio",
+  "version": "1.1.0",
+  "private": true,
+  "description": "An offline-first whiteboard for drawing and thinking",
+  "main": "app/main.cjs",
+  "author": "MathBoard Studio",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dev": "node scripts/serve.cjs",
+    "test": "playwright test",
+    "test:desktop": "node scripts/smoke.cjs",
+    "test:portable": "node scripts/smoke-portable.cjs",
+    "build:win": "electron-builder --win portable --x64",
+    "build:installer": "electron-builder --win nsis --x64",
+    "build:arm64": "electron-builder --win portable --arm64"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "electron": "45.0.0",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "studio.mathboard.desktop",
+    "productName": "MathBoard Studio",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "app/main.cjs",
+      "website/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "signExecutable": false,
+      "icon": "app/icon.ico"
+    },
+    "portable": {
+      "artifactName": "MathBoard-Studio-${version}-${arch}.exe"
+    },
+    "nsis": {
+      "artifactName": "MathBoard-Studio-${version}-${arch}-Setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}

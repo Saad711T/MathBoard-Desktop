@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'">
+  <meta name="theme-color" content="#f6f7f9"><title>MathBoard Studio</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="refinements.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="MathBoard Studio"><img src="icon.svg" alt="" width="34" height="34"><span>MathBoard <small>STUDIO</small></span></a>
+    <div class="document"><input id="title" aria-label="Board name" value="Untitled board" maxlength="80"><span id="save-status" role="status">Saved on this device</span></div>
+    <div class="actions"><button id="theme-toggle" title="Switch the interface and board between light and dark" aria-pressed="false"><span data-icon="moon"></span><span id="theme-label">Dark mode</span></button><button id="open" title="Open a .mathboard project">Open</button><button id="save" title="Save editable project (Ctrl+S)">Save project</button><button id="export" class="primary">Export <span>↗</span></button></div>
+  </header>
+  <main id="workspace">
+    <canvas id="board" aria-label="Drawing board. Choose a tool to draw. Use the hand tool to pan."></canvas>
+    <div class="board-label"><span class="live-dot"></span> Your board <span class="label-separator">/</span> <span id="object-count">0 objects</span></div>
+    <nav class="tools panel" aria-label="Drawing tools">
+      <button data-tool="select" title="Select & move (V)" aria-label="Select & move">↖</button>
+      <button data-tool="hand" title="Pan (H or hold Space)" aria-label="Pan">✋</button><i></i>
+      <button data-tool="smooth" class="active" title="Smooth pen (S)" aria-label="Smooth pen"></button>
+      <button data-tool="pen" title="Pen (P)" aria-label="Pen">✎</button>
+      <button data-tool="pencil" title="Pencil (B)" aria-label="Pencil">✐</button>
+      <button data-tool="marker" title="Highlighter (M)" aria-label="Highlighter">▰</button>
+      <button data-tool="eraser" title="Erase whole objects (E)" aria-label="Object eraser">▱</button><i></i>
+      <button data-tool="rect" title="Rectangle (R)" aria-label="Rectangle">□</button>
+      <button data-tool="ellipse" title="Ellipse (O)" aria-label="Ellipse">○</button>
+      <button data-tool="line" title="Line (L)" aria-label="Line">╱</button>
+      <button data-tool="arrow" title="Arrow (A)" aria-label="Arrow">↗</button>
+      <button data-tool="text" title="Text (T)" aria-label="Text">T</button>
+      <button id="image" title="Insert image or drag & drop" aria-label="Insert image">▧</button>
+    </nav>
+    <aside class="properties panel" aria-label="Tool settings">
+      <div class="section-heading"><span id="tool-name">Smooth pen</span><span class="badge">TOOL</span></div><p id="tool-description" class="tool-description">Steady curves for handwriting and sketching.</p>
+      <div class="stroke-preview" aria-hidden="true"><svg viewBox="0 0 180 40"><path d="M8 27 Q28 2 48 22 T88 21 T128 19 T172 12"/></svg></div><label class="caption">Ink color</label><div id="swatches" class="swatches"></div>
+      <div class="custom-color"><input id="color" type="color" value="#292d40" aria-label="Custom color"><input id="hex" value="#292d40" aria-label="Hex color" maxlength="7"></div>
+      <div class="rgb"><label>R<input id="red" type="number" min="0" max="255" value="41"></label><label>G<input id="green" type="number" min="0" max="255" value="45"></label><label>B<input id="blue" type="number" min="0" max="255" value="64"></label></div>
+      <div id="smooth-controls"><label class="caption range-label" for="smoothing">Steadiness <output id="smoothing-label">35%</output></label><input id="smoothing" type="range" min="0" max="80" value="35"></div><label class="caption range-label" for="size">Width <output id="size-label">4 px</output></label><input id="size" type="range" min="1" max="40" value="4">
+      <label class="caption range-label" for="opacity">Opacity <output id="opacity-label">100%</output></label><input id="opacity" type="range" min="10" max="100" value="100">
+      <div class="divider"></div><label class="caption">Your canvas</label>
+      <label class="check"><input id="grid" type="checkbox" checked> Dot grid <small>preview only</small></label>
+      <label class="check"><input id="background" type="checkbox" checked> Include background</label>
+      <button id="delete" class="wide" disabled>Delete selection <kbd>Del</kbd></button>
+      <button id="clear" class="subtle wide">Clear board</button>
+    </aside>
+    <div id="welcome" class="welcome"><span class="welcome-mark" data-icon="smooth"></span><h1>What’s on your mind?</h1><p>Work through a problem. Sketch something out.<br>There’s no right place to start.</p><button id="welcome-image">Add an image</button><small>Choose a pen, or just start drawing.</small></div>
+    <div class="history panel"><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button></div>
+    <div class="hint">Space to pan <span>·</span> Scroll to zoom <span>·</span> Drop an image anywhere</div>
+    <div class="zoom panel"><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-reset" title="Reset zoom">100%</button><button id="zoom-in" aria-label="Zoom in">+</button><i></i><button id="fit" title="Fit drawing" aria-label="Fit drawing">⛶</button></div>
+    <button id="settings" class="panel settings" aria-label="Toggle settings">⚙</button>
+  </main>
+  <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden multiple><input type="file" id="project-file" accept=".mathboard,application/json" hidden>
+  <dialog id="export-dialog"><form method="dialog"><div class="dialog-heading"><div><span class="eyebrow">TAKE YOUR IDEAS WITH YOU</span><h2>Export your board</h2></div><button aria-label="Close">×</button></div><p>The complete drawing, without toolbars or the preview grid.</p><label>Format<select id="format"><option value="png">PNG · lossless image</option><option value="jpg">JPG · compact image</option><option value="jpeg">JPEG · compact image</option><option value="svg">SVG · scalable drawing</option><option value="pdf">PDF · document</option></select></label><label>Image resolution<select id="export-scale"><option value="1">1× · standard</option><option value="2" selected>2× · high resolution</option><option value="3">3× · extra detail</option></select></label><p class="export-note">Your canvas color is included: white in light mode, black in dark mode. Disable “Include background” for transparent PNG or SVG. JPEG and PDF always use the selected canvas color.</p><button id="download" type="button" class="primary wide">Download file ↗</button></form></dialog>
+  <dialog id="text-dialog"><form id="text-form"><h2>Add text</h2><textarea id="text-input" rows="4" maxlength="2000" placeholder="Write your idea…" required></textarea><div class="actions"><button type="button" id="cancel-text">Cancel</button><button type="submit" class="primary">Add to board</button></div></form></dialog>
+  <div id="toast" role="status"></div>
+  <script src="icons.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body></html>
